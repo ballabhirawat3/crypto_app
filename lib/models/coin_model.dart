@@ -7,6 +7,7 @@ class Coin {
   final double marketCap;
   final double high24;
   final double low24;
+  final String id;
 
   Coin({
     required this.name,
@@ -17,10 +18,12 @@ class Coin {
     required this.marketCap,
     required this.high24,
     required this.low24,
+    required this.id,
   });
 
   factory Coin.fromJson(Map<String, dynamic> json) {
     return Coin(
+      id: json['id'],
       name: json['name'],
       symbol: json['symbol'],
       image: json['image'],

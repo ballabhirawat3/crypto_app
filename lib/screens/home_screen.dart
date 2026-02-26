@@ -4,6 +4,8 @@ import '../services/api_service.dart';
 import '../app_localization.dart';
 import '../language_controller.dart';
 import 'coin_detail_screen.dart';
+import '../services/favorites_service.dart';
+import 'watchlist_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -29,8 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchCoins();
 
     _controller.addListener(() {
-      if (_controller.position.pixels ==
-          _controller.position.maxScrollExtent) {
+      if (_controller.position.pixels == _controller.position.maxScrollExtent) {
         fetchCoins();
       }
     });
@@ -62,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _controller.dispose(); // Prevent memory leak
-    _searchController.dispose();   // ADD THIS LINE
+    _searchController.dispose(); // ADD THIS LINE
     super.dispose();
   }
 
@@ -74,44 +75,57 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-
         title: isSearching
             ? TextField(
-          controller: _searchController,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: "Search coin...",
-            hintStyle: TextStyle(color: Colors.grey),
-            border: InputBorder.none,
-          ),
-          onChanged: (value) {
-            setState(() {
-              searchQuery = value.toLowerCase();
-            });
-          },
-        )
+                controller: _searchController,
+                autofocus: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  hintText: "Search coin...",
+                  hintStyle: TextStyle(color: Colors.grey),
+                  border: InputBorder.none,
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    searchQuery = value.toLowerCase();
+                  });
+                },
+              )
             : Column(
-          children: [
-            Text(
-              AppLocalizations(
-                  Locale(LanguageController.currentLanguage))
-                  .translate('cryptoMarket'),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              AppLocalizations(
-                  Locale(LanguageController.currentLanguage))
-                  .translate('topCryptos'),
-              style:
-              const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ],
-        ),
-
+                children: [
+                  Text(
+                    AppLocalizations(Locale(LanguageController.currentLanguage))
+                        .translate('cryptoMarket'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    AppLocalizations(Locale(LanguageController.currentLanguage))
+                        .translate('topCryptos'),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
         actions: [
+          /// 🔍 Search Icon (FIRST)
+          IconButton(
+            icon: Icon(isSearching ? Icons.close : Icons.search),
+            onPressed: () {
+              setState(() {
+                if (isSearching) {
+                  searchQuery = "";
+                  _searchController.clear();
+                }
+                isSearching = !isSearching;
+              });
+            },
+          ),
 
-          // 🌍 Language Dropdown (UNCHANGED)
+          /// 🌍 Language Dropdown (SECOND)
           DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               dropdownColor: Colors.black,
@@ -127,34 +141,39 @@ class _HomeScreenState extends State<HomeScreen> {
               items: const [
                 DropdownMenuItem(
                   value: 'en',
-                  child:
-                  Text('English', style: TextStyle(color: Colors.white)),
+                  child: Text(
+                    'English',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
                 DropdownMenuItem(
                   value: 'hi',
-                  child:
-                  Text('Hindi', style: TextStyle(color: Colors.white)),
+                  child: Text(
+                    'Hindi',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
                 DropdownMenuItem(
                   value: 'es',
-                  child:
-                  Text('Spanish', style: TextStyle(color: Colors.white)),
+                  child: Text(
+                    'Spanish',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),
           ),
 
-          // 🔍 Search Icon (NEW)
+          /// ❤️ Watchlist Icon (THIRD)
           IconButton(
-            icon: Icon(isSearching ? Icons.close : Icons.search),
+            icon: const Icon(Icons.favorite, color: Colors.red),
             onPressed: () {
-              setState(() {
-                if (isSearching) {
-                  searchQuery = "";
-                  _searchController.clear();
-                }
-                isSearching = !isSearching;
-              });
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => WatchlistScreen(),
+                ),
+              );
             },
           ),
         ],
@@ -165,16 +184,16 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView.builder(
               controller: _controller,
               itemCount: coins
-                  .where((coin) =>
-              coin.name.toLowerCase().contains(searchQuery) ||
-                  coin.symbol.toLowerCase().contains(searchQuery))
-                  .length +
+                      .where((coin) =>
+                          coin.name.toLowerCase().contains(searchQuery) ||
+                          coin.symbol.toLowerCase().contains(searchQuery))
+                      .length +
                   1, // +1 for loader
               itemBuilder: (context, index) {
                 final filteredCoins = coins
                     .where((coin) =>
-                coin.name.toLowerCase().contains(searchQuery) ||
-                    coin.symbol.toLowerCase().contains(searchQuery))
+                        coin.name.toLowerCase().contains(searchQuery) ||
+                        coin.symbol.toLowerCase().contains(searchQuery))
                     .toList();
 
                 if (index < filteredCoins.length) {
@@ -186,8 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: GestureDetector(
                       onTap: () {
                         setState(() {
-                          expandedIndex =
-                          expandedIndex == index ? null : index;
+                          expandedIndex = expandedIndex == index ? null : index;
                         });
                       },
                       child: Card(
@@ -205,7 +223,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   SizedBox(width: 15),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           coin.name,
@@ -245,6 +264,30 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                     ],
                                   ),
+                                  SizedBox(width: 8),
+
+                                  /// ❤️ HEART ICON NOW AFTER PRICE
+                                  FutureBuilder<bool>(
+                                    future: FavoriteService.isFavorite(coin.id),
+                                    builder: (context, snapshot) {
+                                      final isFav = snapshot.data ?? false;
+
+                                      return IconButton(
+                                        icon: Icon(
+                                          isFav
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color:
+                                              isFav ? Colors.red : Colors.grey,
+                                        ),
+                                        onPressed: () async {
+                                          await FavoriteService.toggleFavorite(
+                                              coin.id);
+                                          setState(() {});
+                                        },
+                                      );
+                                    },
+                                  ),
                                 ],
                               ),
                             ),
@@ -253,50 +296,55 @@ class _HomeScreenState extends State<HomeScreen> {
                               curve: Curves.easeInOut,
                               child: expandedIndex == index
                                   ? Padding(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 10),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Divider(color: Colors.grey),
-                                    SizedBox(height: 8),
-                                    Text(
-                                      "${AppLocalizations(Locale(LanguageController.currentLanguage)).translate('marketCap')}: \$${coin.marketCap}",
-                                      style: TextStyle(color: Colors.white70),
-                                    ),
-                                    SizedBox(height: 6),
-                                    Text(
-                                      "${AppLocalizations(Locale(LanguageController.currentLanguage)).translate('high24')}: \$${coin.high24}",
-                                      style: TextStyle(color: Colors.greenAccent),
-                                    ),
-                                    SizedBox(height: 6),
-                                    Text(
-                                      "${AppLocalizations(Locale(LanguageController.currentLanguage)).translate('low24')}: \$${coin.low24}",
-                                      style: TextStyle(color: Colors.redAccent),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: TextButton(
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  CoinDetailScreen(coin: coin),
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 10),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Divider(color: Colors.grey),
+                                          SizedBox(height: 8),
+                                          Text(
+                                            "${AppLocalizations(Locale(LanguageController.currentLanguage)).translate('marketCap')}: \$${coin.marketCap}",
+                                            style: TextStyle(
+                                                color: Colors.white70),
+                                          ),
+                                          SizedBox(height: 6),
+                                          Text(
+                                            "${AppLocalizations(Locale(LanguageController.currentLanguage)).translate('high24')}: \$${coin.high24}",
+                                            style: TextStyle(
+                                                color: Colors.greenAccent),
+                                          ),
+                                          SizedBox(height: 6),
+                                          Text(
+                                            "${AppLocalizations(Locale(LanguageController.currentLanguage)).translate('low24')}: \$${coin.low24}",
+                                            style: TextStyle(
+                                                color: Colors.redAccent),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Align(
+                                            alignment: Alignment.centerRight,
+                                            child: TextButton(
+                                              onPressed: () {
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        CoinDetailScreen(
+                                                            coin: coin),
+                                                  ),
+                                                );
+                                              },
+                                              child: const Text(
+                                                "View Details",
+                                                style: TextStyle(
+                                                    color: Colors.greenAccent),
+                                              ),
                                             ),
-                                          );
-                                        },
-                                        child: const Text(
-                                          "View Details",
-                                          style:
-                                          TextStyle(color: Colors.greenAccent),
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              )
+                                    )
                                   : SizedBox.shrink(),
                             ),
                           ],
